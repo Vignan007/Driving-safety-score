@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Driver Safety App (Skeleton)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Driver Safety</h1>
+    <nav class="nav">
+      <button id="nav-dashboard" class="nav-btn is-active" aria-pressed="true">Dashboard</button>
+      <button id="nav-history" class="nav-btn" aria-pressed="false">Trip History</button>
+      <button id="nav-settings" class="nav-btn" aria-pressed="false">Settings</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <section id="view-dashboard" class="view is-visible" aria-labelledby="nav-dashboard">
+      <div class="grid">
+        <!-- Speedometer / Indicators -->
+        <section class="card" aria-label="Speedometer">
+          <h2 class="card-title">Speed</h2>
+
+          <div class="speedometer">
+            <!-- SVG Dial -->
+            <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+              <!-- Track -->
+              <circle cx="100" cy="100" r="85" class="dial-track"></circle>
+              <!-- Zones (visual only) -->
+              <path d="M100,15 A85,85 0 0,1 185,100" class="zone zone-fast"></path>
+              <path d="M100,15 A85,85 0 0,0 15,100" class="zone zone-safe"></path>
+              <!-- Needle -->
+              <g id="needle" class="needle" transform="rotate(-135 100 100)">
+                <line x1="100" y1="100" x2="100" y2="30" class="needle-body"></line>
+                <circle cx="100" cy="100" r="6" class="needle-hub"></circle>
+              </g>
+            </svg>
+
+            <div class="speed-readout">
+              <span id="speed-value">0</span>
+              <span class="unit">km/h</span>
+            </div>
+          </div>
+
+          <div class="indicators" role="group" aria-label="Driving Indicators">
+            <div class="indicator" id="ind-speeding" aria-live="polite" title="Speeding">
+              <span>🚩</span><small>Speeding</small>
+            </div>
+            <div class="indicator" id="ind-brake" aria-live="polite" title="Hard Brake">
+              <span>🛑</span><small>Brake</small>
+            </div>
+            <div class="indicator" id="ind-accel" aria-live="polite" title="Rapid Accel">
+              <span>⚡</span><small>Accel</small>
+            </div>
+            <div class="indicator" id="ind-distract" aria-live="polite" title="Distraction">
+              <span>📱</span><small>Phone</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trip Controls -->
+        <section class="card" aria-label="Trip Controls">
+          <h2 class="card-title">Trip Controls</h2>
+          <div class="controls">
+            <button id="btn-start" class="btn primary">Start Trip</button>
+            <button id="btn-end" class="btn" disabled>End Trip</button>
+          </div>
+          <div class="controls secondary">
+            <button id="btn-accel" class="btn">Accelerate</button>
+            <button id="btn-brake" class="btn">Brake</button>
+            <button id="btn-distract" class="btn danger">Distraction</button>
+            <button id="btn-accident" class="btn warning">Simulate Accident</button>
+          </div>
+
+          <div class="trip-stats">
+            <div><strong>Duration:</strong> <span id="stat-duration">00:00</span></div>
+            <div><strong>Distance:</strong> <span id="stat-distance">0.00</span> km</div>
+            <div><strong>Violations:</strong> <span id="stat-violations">0</span></div>
+          </div>
+        </section>
+
+        <!-- Overall Score -->
+        <section class="card" aria-label="Overall Driving Score">
+          <h2 class="card-title">Overall Driving Score</h2>
+          <div class="score-wrap">
+            <svg class="score-gauge" viewBox="0 0 120 120" role="img" aria-label="Overall score">
+              <circle cx="60" cy="60" r="50" class="score-track"></circle>
+              <circle cx="60" cy="60" r="50" class="score-progress" id="score-progress"></circle>
+            </svg>
+            <div class="score-readout">
+              <span id="overall-score">100</span>
+            </div>
+          </div>
+          <p class="muted">Higher is better. Deducted by violations across trips.</p>
+        </section>
+
+        <!-- Current Trip Report (appears after End Trip) -->
+        <section class="card" aria-label="Trip Report">
+          <h2 class="card-title">Current Trip Report</h2>
+          <div id="report-empty" class="muted">End a trip to see the report.</div>
+          <div id="report" class="report is-hidden">
+            <div class="report-grid">
+              <div>
+                <h3>Summary</h3>
+                <ul class="list">
+                  <li><strong>Date:</strong> <span id="r-date">—</span></li>
+                  <li><strong>Duration:</strong> <span id="r-duration">—</span></li>
+                  <li><strong>Distance:</strong> <span id="r-distance">—</span> km</li>
+                  <li><strong>Violations:</strong> <span id="r-violations">—</span></li>
+                  <li><strong>Trip Score:</strong> <span id="r-score">—</span></li>
+                </ul>
+              </div>
+              <div>
+                <h3>Route (Concept)</h3>
+                <canvas id="route-canvas" width="360" height="200" aria-label="Trip route"></canvas>
+              </div>
+            </div>
+            <details class="violations-details">
+              <summary>View violations list</summary>
+              <ul id="r-violations-list" class="list"></ul>
+            </details>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== HISTORY VIEW ===== -->
+    <section id="view-history" class="view" aria-labelledby="nav-history">
+      <div class="card">
+        <h2 class="card-title">Trip History</h2>
+        <div id="history-empty" class="muted">No trips yet.</div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS VIEW ===== -->
+    <section id="view-settings" class="view" aria-labelledby="nav-settings">
+      <div class="card">
+        <h2 class="card-title">Emergency Contacts</h2>
+        <form id="contacts-form" class="contacts-form">
+          <div class="form-row">
+            <label>Name 1<input type="text" id="c1-name" placeholder="Contact 1"></label>
+            <label>Phone 1<input type="tel" id="c1-phone" placeholder="+91 9xxxxxxxxx"></label>
+          </div>
+          <div class="form-row">
+            <label>Name 2<input type="text" id="c2-name" placeholder="Contact 2"></label>
+            <label>Phone 2<input type="tel" id="c2-phone" placeholder="+91 9xxxxxxxxx"></label>
+          </div>
+          <div class="form-row">
+            <label>Name 3<input type="text" id="c3-name" placeholder="Contact 3"></label>
+            <label>Phone 3<input type="tel" id="c3-phone" placeholder="+91 9xxxxxxxxx"></label>
+          </div>
+          <button class="btn primary" type="submit">Save Contacts</button>
+          <p class="muted">Stored locally in your browser for this demo.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toasts -->
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Accident Modal -->
+  <dialog id="accident-modal" class="modal">
+    <form method="dialog" class="modal-card">
+      <h3>Accident Detected</h3>
+      <p>Emergency alerts will be sent to:</p>
+      <ul id="emergency-list" class="list"></ul>
+      <menu class="modal-actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="confirm" class="btn danger">Send Alerts</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <footer class="app-footer">
+    <small>Demo skeleton • HTML/CSS/JS only • LocalStorage</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Safety App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="speedometer">
+    <div class="dial"></div>
+    <div class="needle" id="needle"></div>
+    <div class="speed-display" id="speed-display">0 km/h</div>
+  </div>
+
+  <div class="log" id="log"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
